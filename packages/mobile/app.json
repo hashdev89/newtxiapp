@@ -1,0 +1,26 @@
+{
+  "expo": {
+    "name": "TaxiGo",
+    "slug": "taxigo",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "scheme": "taxigo",
+    "userInterfaceStyle": "automatic",
+    "assetBundlePatterns": ["**/*"],
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "com.taxigo.app",
+      "infoPlist": {
+        "NSLocationWhenInUseUsageDescription": "TaxiGo uses your location to set pickup or dropoff and show you on the map."
+      }
+    },
+    "android": {
+      "package": "com.taxigo.app",
+      "permissions": [
+        "ACCESS_COARSE_LOCATION",
+        "ACCESS_FINE_LOCATION"
+      ]
+    },
+    "plugins": ["expo-router"]
+  }
+}
