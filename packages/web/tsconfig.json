@@ -20,7 +20,8 @@
     "baseUrl": ".",
     "paths": {
       "@/*": ["./src/*"],
-      "@taxi/server": ["../taxi-server/src/index.ts"]
+      "@taxi/server": ["../taxi-server/src/index.ts"],
+      "@taxi/shared": ["../shared/src/index.ts"]
     }
   },
   "include": ["next-env.d.ts", "src/**/*.ts", "src/**/*.tsx", "src/**/*.d.ts", ".next/types/**/*.ts"],

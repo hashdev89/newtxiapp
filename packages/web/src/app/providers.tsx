@@ -3,8 +3,6 @@
 import type { ReactNode } from 'react';
 import { CssBaseline, ThemeProvider } from '@mui/material';
 import { createTheme, responsiveFontSizes } from '@mui/material/styles';
-import { LocalizationProvider } from '@mui/x-date-pickers/LocalizationProvider';
-import { AdapterDayjs } from '@mui/x-date-pickers/AdapterDayjs';
 import { brandTokens, setTaxiApiBaseUrl } from '@taxi/shared';
 import Layout from '@/components/Layout';
 
@@ -95,9 +93,7 @@ export default function AppProviders({ children }: { children: ReactNode }) {
   return (
     <ThemeProvider theme={theme}>
       <CssBaseline />
-      <LocalizationProvider dateAdapter={AdapterDayjs}>
-        <Layout>{children}</Layout>
-      </LocalizationProvider>
+      <Layout>{children}</Layout>
     </ThemeProvider>
   );
 }

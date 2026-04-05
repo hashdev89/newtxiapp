@@ -3,6 +3,7 @@
 import { useState, type ReactNode } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
+import { NextLinkMui } from '@/components/NextLinkMui';
 import {
   AppBar,
   Box,
@@ -59,7 +60,7 @@ export default function Layout({ children }: { children: ReactNode }) {
         {navLinks.map(({ to, label }) => (
           <ListItemButton
             key={to}
-            component={Link}
+            component={NextLinkMui}
             href={to}
             selected={pathname === to}
             onClick={closeDrawer}
@@ -76,7 +77,7 @@ export default function Layout({ children }: { children: ReactNode }) {
       <Divider sx={{ my: 1 }} />
       <Box sx={{ px: 2 }}>
         <Button
-          component={Link}
+          component={NextLinkMui}
           href="/book"
           variant="contained"
           fullWidth
@@ -142,19 +143,19 @@ export default function Layout({ children }: { children: ReactNode }) {
           {!isMobile ? (
             <Stack direction="row" spacing={0.5} flexWrap="wrap" useFlexGap sx={{ ml: 2, flex: 1 }}>
               {navLinks.map(({ to, label }) => (
-                <Button key={to} component={Link} href={to} color="inherit" size="medium" sx={{ minHeight: 40 }}>
+                <Button key={to} component={NextLinkMui} href={to} color="inherit" size="medium" sx={{ minHeight: 40 }}>
                   {label}
                 </Button>
               ))}
             </Stack>
           ) : null}
           {!isMobile ? (
-            <Button component={Link} href="/book" variant="contained" sx={{ minHeight: 40 }}>
+            <Button component={NextLinkMui} href="/book" variant="contained" sx={{ minHeight: 40 }}>
               Book now
             </Button>
           ) : (
             <Button
-              component={Link}
+              component={NextLinkMui}
               href="/book"
               variant="contained"
               size="small"

@@ -1,6 +1,7 @@
 'use client';
 
 import { FormEvent, useCallback, useEffect, useMemo, useState } from 'react';
+import dynamic from 'next/dynamic';
 import Link from 'next/link';
 import {
   RIDE_TYPES,
@@ -15,6 +16,7 @@ import {
   Card,
   CardContent,
   Chip,
+  CircularProgress,
   Divider,
   List,
   ListItemButton,
@@ -23,9 +25,26 @@ import {
   TextField,
   Typography,
 } from '@mui/material';
-import TrackingMap from '../components/TrackingMap';
 import InvoiceDialog from '../components/InvoiceDialog';
 import OtpPhoneVerify from '../components/OtpPhoneVerify';
+
+const TrackingMap = dynamic(() => import('../components/TrackingMap'), {
+  ssr: false,
+  loading: () => (
+    <Box
+      sx={{
+        height: '100%',
+        minHeight: 260,
+        display: 'flex',
+        alignItems: 'center',
+        justifyContent: 'center',
+        bgcolor: 'action.hover',
+      }}
+    >
+      <CircularProgress />
+    </Box>
+  ),
+});
 
 const PHONE_STORAGE_KEY = 'taxi-track-phone';
 const CUSTOMER_OTP_SESSION_KEY = 'taxi-customer-otp-session';

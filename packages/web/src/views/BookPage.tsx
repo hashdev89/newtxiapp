@@ -1,6 +1,7 @@
 'use client';
 
 import { FormEvent, useCallback, useEffect, useState, type MouseEvent } from 'react';
+import dynamic from 'next/dynamic';
 import Link from 'next/link';
 import {
   GEO_REGION_NAME,
@@ -35,17 +36,36 @@ import {
   Tooltip,
   Typography,
 } from '@mui/material';
+import { LocalizationProvider } from '@mui/x-date-pickers/LocalizationProvider';
+import { AdapterDayjs } from '@mui/x-date-pickers/AdapterDayjs';
 import { DateTimePicker } from '@mui/x-date-pickers/DateTimePicker';
 import dayjs, { type Dayjs } from 'dayjs';
 import LocationOnIcon from '@mui/icons-material/LocationOn';
 import FlagIcon from '@mui/icons-material/Flag';
 import MyLocationIcon from '@mui/icons-material/MyLocation';
-import BookingMap from '../components/BookingMap';
 import OtpPhoneVerify from '../components/OtpPhoneVerify';
 import {
   explainGeolocationError,
   getCurrentPositionWithFallback,
 } from '../utils/geolocation';
+
+const BookingMap = dynamic(() => import('../components/BookingMap'), {
+  ssr: false,
+  loading: () => (
+    <Box
+      sx={{
+        height: '100%',
+        minHeight: 260,
+        display: 'flex',
+        alignItems: 'center',
+        justifyContent: 'center',
+        bgcolor: 'action.hover',
+      }}
+    >
+      <CircularProgress />
+    </Box>
+  ),
+});
 
 const steps = ['Pickup', 'Dropoff', 'Review & book'];
 
@@ -316,6 +336,7 @@ export default function BookPage() {
   const canNextFromDropoff = Boolean(dropoff);
 
   return (
+    <LocalizationProvider dateAdapter={AdapterDayjs}>
     <Box component="form" onSubmit={handleSubmit}>
       <Stack spacing={{ xs: 2, sm: 3 }}>
         <Box>
@@ -1008,5 +1029,6 @@ export default function BookPage() {
         </Alert>
       </Snackbar>
     </Box>
+    </LocalizationProvider>
   );
 }
