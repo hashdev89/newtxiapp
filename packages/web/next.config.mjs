@@ -23,6 +23,10 @@ for (const [label, file] of [
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   reactStrictMode: true,
+  /** Disable ESLint during build to avoid dependency resolution issues on Vercel. */
+  eslint: {
+    ignoreDuringBuilds: true,
+  },
   /**
    * Monorepo root (taxiwebsite). Without this, Next picks a parent folder if it finds
    * another package-lock.json (e.g. mywork/) and fails to resolve hoisted deps like MUI.
