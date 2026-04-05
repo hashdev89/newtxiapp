@@ -1,3 +1,5 @@
+'use client';
+
 import { useEffect, useState, type ReactNode } from 'react';
 import { taxiApi, type Driver, type OtpPurpose } from '@taxi/shared';
 import {
@@ -24,7 +26,8 @@ type Props = {
 };
 
 /**
- * Demo OTP: code is logged on the API terminal. Optional `SHOW_OTP_IN_RESPONSE=1` returns `devOtp` in JSON.
+ * Demo OTP: with `SHOW_OTP_IN_RESPONSE=1` the API returns `devOtp` and we prefill the 6-digit field.
+ * Otherwise the hint points you to server logs.
  */
 export default function OtpPhoneVerify({
   purpose,
@@ -57,12 +60,17 @@ export default function OtpPhoneVerify({
     setError(null);
     setHint(null);
     setDevOtp(null);
+    setCode('');
     setSending(true);
     try {
       const res = await taxiApi.sendOtp(phone, purpose);
       setSent(true);
       if (res.demoHint) setHint(res.demoHint);
-      if (res.devOtp) setDevOtp(res.devOtp);
+      if (res.devOtp) {
+        const digits = res.devOtp.replace(/\D/g, '').slice(0, 6);
+        setDevOtp(digits);
+        setCode(digits);
+      }
     } catch (e) {
       setError(e instanceof Error ? e.message : 'Could not send code');
     } finally {
@@ -130,6 +138,13 @@ export default function OtpPhoneVerify({
         </Button>
       </Stack>
 
+      {hint && !error ? (
+        <Alert severity={devOtp ? 'warning' : 'info'}>
+          {hint}
+          {devOtp ? ' The code has been filled in the 6-digit code field below.' : null}
+        </Alert>
+      ) : null}
+
       <Stack direction={{ xs: 'column', sm: 'row' }} spacing={2} alignItems={{ sm: 'flex-start' }}>
         <TextField
           label="6-digit code"
@@ -151,12 +166,6 @@ export default function OtpPhoneVerify({
         </Button>
       </Stack>
 
-      {hint && !error && <Alert severity="info">{hint}</Alert>}
-      {devOtp && (
-        <Alert severity="warning">
-          Dev only: your code is <strong>{devOtp}</strong> (from API response).
-        </Alert>
-      )}
       {error && <Alert severity="error">{error}</Alert>}
     </Stack>
   );

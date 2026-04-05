@@ -1,3 +1,5 @@
+'use client';
+
 import { useCallback, useEffect, useRef, useState, type CSSProperties } from 'react';
 import Map, { Layer, Marker, NavigationControl, Source } from 'react-map-gl';
 import type { ExpressionSpecification } from 'mapbox-gl';
@@ -20,9 +22,9 @@ type Props = {
   userGps?: { latitude: number; longitude: number } | null;
 };
 
-/** Your Mapbox Studio style (3D). Override with `VITE_MAPBOX_STYLE_URL` in `.env`. */
+/** Your Mapbox Studio style (3D). Override with `NEXT_PUBLIC_MAPBOX_STYLE_URL` in `.env`. */
 const MAP_STYLE_URL =
-  import.meta.env.VITE_MAPBOX_STYLE_URL ||
+  process.env.NEXT_PUBLIC_MAPBOX_STYLE_URL ||
   'mapbox://styles/hashdev89/cmmzqmkp5003801r5d8xs1g35';
 
 /**
@@ -159,7 +161,7 @@ export default function BookingMap({
   const handleMapError = useCallback((e: { error: Error }) => {
     const msg =
       e.error?.message ??
-      'Map failed to load. Use a public (pk.) token in VITE_MAPBOX_TOKEN and check your style URL.';
+      'Map failed to load. Use a public (pk.) token in NEXT_PUBLIC_MAPBOX_TOKEN and check your style URL.';
     setMapLoadError(msg);
     console.error('[BookingMap]', e.error);
   }, []);

@@ -1,23 +1,23 @@
 # TaxiGo – Taxi Website & Mobile App
 
-Monorepo: **React (Vite) web**, **Expo mobile**, **Express API**, **Mapbox** (geocoding + directions), shared **@taxi/shared** package.
+Monorepo: **Next.js web** (App Router + `/api` Route Handlers), **Expo mobile**, **Mapbox**, **`@taxi/shared`** (client types + `taxiApi`), **`@taxi/server`** (geocode, rides, in-memory OTP for dev).
 
 ## Architecture
 
 ```
 taxiwebsite/
 ├── packages/
-│   ├── shared/   # Types, taxiApi, theme tokens
-│   ├── api/      # Express: geocode, rides, riders, journey actions (in-memory demo)
-│   ├── web/      # MUI + Mapbox GL (react-map-gl)
-│   └── mobile/   # React Native Paper + maps + frosted header (expo-blur)
+│   ├── shared/      # Types, taxiApi, theme tokens
+│   ├── taxi-server/ # Server logic used by Next `app/api/[[...path]]`
+│   ├── web/         # Next.js + MUI + Mapbox GL
+│   └── mobile/      # Expo + React Native Paper + maps
 └── package.json
 ```
 
 ## Prerequisites
 
 - **Node.js** 18+
-- **Mapbox account** → create a **public token** (same `pk...` works for map + server calls in dev; restrict by URL in production)
+- **Mapbox** — `NEXT_PUBLIC_MAPBOX_TOKEN` (`pk…`) for the map; **`MAPBOX_ACCESS_TOKEN`** on the server (same `pk` in dev is fine; never use `sk` in `NEXT_PUBLIC_*`).
 
 ## Setup
 
@@ -29,112 +29,102 @@ npm install
 
 ### 2. Environment
 
-Copy examples and fill tokens:
+**Web** — copy `packages/web/.env.example` → `packages/web/.env.local`:
 
-- **API (server)** — `packages/api/.env` (from `packages/api/.env.example`):
-
-  ```env
-  PORT=4000
-  MAPBOX_ACCESS_TOKEN=pk.your_token
-  ```
-
-- **Web** — `packages/web/.env` (from `packages/web/.env.example`):
-
-  ```env
-  VITE_MAPBOX_TOKEN=pk.your_token
-  VITE_API_URL=
-  ```
-
-  Leave `VITE_API_URL` empty so the Vite dev server **proxies** `/api` → `http://localhost:4000`.
-
-- **Mobile** — `packages/mobile/.env`:
-
-  ```env
-  EXPO_PUBLIC_API_URL=http://YOUR_LAN_IP:4000
-  ```
-
-  Use your computer’s Wi‑Fi IP (not `localhost`) so a physical phone can reach the API.  
-  **Android emulator** default in code is `http://10.0.2.2:4000` when `EXPO_PUBLIC_API_URL` is unset.
-
-### 3. Run (three terminals)
-
-```bash
-# Terminal 1 — API
-npm run dev:api
-
-# Terminal 2 — shared lib (or run once: npm run build:shared)
-npm run build:shared
-
-# Terminal 3 — web
-npm run dev:web
+```env
+NEXT_PUBLIC_MAPBOX_TOKEN=pk.your_token
+NEXT_PUBLIC_API_URL=
+MAPBOX_ACCESS_TOKEN=pk.your_token
 ```
 
-#### Access from another device on the same network (phone / tablet / PC)
+Geocode, directions, and rides run in **Next** (`app/api/[[...path]]`). One command: **`npm run dev`**.
 
-The web dev server is configured with **`host: true`**, so Vite listens on your LAN — not only `localhost`.
+**Mobile** — `packages/mobile/.env`:
 
-1. Start the API **and** the web app (as above).
-2. In the terminal where Vite runs, look for a line like **`Network: http://192.168.x.x:3000/`** (your machine’s Wi‑Fi IP).
-3. On your phone (same Wi‑Fi), open that **Network** URL in the browser.
+```env
+EXPO_PUBLIC_API_URL=https://your-deployment.vercel.app
+```
 
-**Notes**
+Use your **Vercel URL**, or `http://YOUR_LAN_IP:3000` while testing against local Next, or `http://10.0.2.2:3000` on the Android emulator.
 
-- **`/api` still works** from the phone: the browser calls `http://<your-ip>:3000/api/...` and Vite **proxies** to `http://localhost:4000` on your computer (no need to change `VITE_API_URL`).
-- If the page doesn’t load, allow **incoming connections** for Node on **port 3000** (and **4000** if you hit the API directly) in your OS firewall.
-- **Geolocation** on a phone over plain `http://192.168…` may **not** work in all browsers (see `packages/web/.env.example`). Use **HTTPS** (e.g. ngrok, Cloudflare Tunnel) or test on `http://localhost` on the same machine.
+### 3. Run web
 
-Mobile (another terminal):
+```bash
+npm run dev
+```
+
+Next listens on **`0.0.0.0`** in dev — use the **Network** URL from the terminal for phones on the same Wi‑Fi.
+
+**Mobile** (separate terminal):
 
 ```bash
 npm run dev:mobile
 ```
 
-Web: [http://localhost:3000](http://localhost:3000) · **Book** (`/book`): Pickup → Dropoff → Review + **toast on confirm** · **Rider** (`/rider`): claim jobs, start journey, complete · **Dashboard** (`/dashboard`): company view of rides & customers (demo data resets when API restarts).
+Web: [http://localhost:3000](http://localhost:3000)
+
+### Deploy on Vercel
+
+Connect the **Git repo root** (`taxiwebsite/`). You do **not** upload folders by hand—Vercel clones the repo.
+
+| Setting | Value |
+|--------|--------|
+| **Root Directory** | `packages/web` |
+| **Framework** | Next.js (auto from `vercel.json`) |
+| **Install Command** | `cd ../.. && npm install` (already in `packages/web/vercel.json`) |
+| **Build Command** | `cd ../.. && npm run build:shared && cd packages/web && npm run build` (already in `vercel.json`) |
+
+**Environment variables** (Project → Settings → Environment Variables):
+
+- **`NEXT_PUBLIC_MAPBOX_TOKEN`** — public Mapbox `pk…` token (required for the map).
+- **`MAPBOX_ACCESS_TOKEN`** — server `sk…` or `pk…` for geocode/directions API routes.
+- **`NEXT_PUBLIC_MAPBOX_STYLE_URL`** — optional; custom Mapbox style URL.
+- **`NEXT_PUBLIC_API_URL`** — leave **empty** so the app calls same-origin `/api/*`.
+- **`SHOW_OTP_IN_RESPONSE=1`** — optional **demo only**: OTP is returned in JSON and the booking/rider forms **prefill the 6-digit field**. **Do not set this in production** (anyone could read OTPs from the network tab).
+
+See `packages/web/.env.example` for a template.
+
+**Serverless:** ride/OTP state is **in-memory** — not durable across cold starts; add a database for production.
+
+**Rendering:** App Router server-renders the shell + metadata; book/map/dashboard are client components.
 
 ## Scripts
 
 | Command | Description |
 |--------|-------------|
-| `npm run dev:api` | Express API (tsx watch) |
-| `npm run dev:web` | Build shared + Vite web |
+| `npm run dev` | Build `@taxi/shared` + Next (includes `/api`) |
+| `npm run dev:web` | Same as `dev` |
 | `npm run dev:mobile` | Expo |
+| `npm run build` | Shared + production Next build |
 | `npm run build:shared` | Build `@taxi/shared` |
-| `npm run build:web` | Production web build |
-| `npm run build:api` | Compile API with `tsc` |
+| `npm run lint` | Lint web |
+| `npm run clean` | Remove `node_modules`, `dist`, `.next` |
 
-## API (real backend)
-
-### Sri Lanka search & map defaults
-
-- Geocoding is **restricted to Sri Lanka** (`country=lk`), biased with a **bbox** over the island and **proximity** near Colombo, with feature types: **address, POI, place, locality, neighborhood, district, region, postcode** (up to **10** results per query).
-- Accuracy depends on **Mapbox + OpenStreetMap** coverage; some rural roads or new developments may be missing until mapped.
-- Web map **starts zoomed to Sri Lanka**; mobile map uses the same default region.
-- **Tap / click to pin**: Web uses Mapbox’s native `click` handler (more reliable than React’s `onClick` on the map). Mobile uses **uncontrolled** `MapView` (`initialRegion` + `animateToRegion`) so taps aren’t swallowed by a controlled `region` prop inside `ScrollView`.
-- **Current location**: Web — “my location” icon on the map (browser geolocation; **HTTPS** or `localhost` required). Mobile — **My location** button + `expo-location` + blue **user** dot on the map after permission.
+## HTTP API (via Next)
 
 | Method | Path | Description |
 |--------|------|-------------|
-| GET | `/health` | Liveness + Mapbox configured flag |
-| GET | `/api/geocode?q=` | Forward geocode (Mapbox) |
-| GET | `/api/reverse?lng=&lat=` | Reverse geocode (exact pin → address) |
-| POST | `/api/fare-estimate` | Route + distance/duration + fare band |
-| POST | `/api/rides` | Create ride (in-memory store) |
+| GET | `/health` | Liveness + Mapbox configured |
+| GET | `/api/geocode?q=` | Forward geocode |
+| GET | `/api/reverse?lng=&lat=` | Reverse geocode |
+| POST | `/api/fare-estimate` | Route + fare band |
+| POST | `/api/rides` | Create ride |
 | GET | `/api/rides/:id` | Get ride |
 | POST | `/api/rides/:id/cancel` | Cancel ride |
 
-Fare is a **simple formula** (base + per km + per minute × ride type). Replace with your pricing model.
+Search is tuned for **Sri Lanka** (`country=lk`, bbox, proximity). Fare model is a simple demo formula.
+
+### Next integration
+
+- **`taxiApi`** in `@taxi/shared` calls `/api/...`.
+- Implemented by **`packages/web/src/app/api/[[...path]]/route.ts`** → **`handleTaxiApiRequest`** in `@taxi/server`.
+- **`/health`** → **`packages/web/src/app/health/route.ts`**.
 
 ## Maps
 
-- **Web**: Mapbox GL (`react-map-gl`) — dark style, pickup/dropoff markers, route polyline from API.
-- **Mobile**: `react-native-maps` (Apple / Google basemap) + **same route** from your API (Mapbox Directions on the server). For production Android you may need a **Google Maps API key** in `app.json` if the map is blank.
-
-## UI details
-
-- **Web nav**: Frosted **glass** app bar (`backdrop-filter` + translucent background).
-- **Mobile nav**: **Transparent header** + `expo-blur` + light overlay so scrolled content shows through with blur (Android gets a stronger dim for readability).
+- **Web:** Mapbox GL (`react-map-gl`).
+- **Mobile:** `react-native-maps` + route geometry from the same HTTP API.
 
 ## Shared client
 
-`setTaxiApiBaseUrl()` is called from **web** (`main.tsx`) and **mobile** (`app/_layout.tsx`).  
-`taxiApi.geocode`, `getFareEstimate`, `createRide` live in `@taxi/shared`.
+`setTaxiApiBaseUrl()` runs in **`packages/web/src/app/providers.tsx`** (web) and mobile **`app/_layout.tsx`**.

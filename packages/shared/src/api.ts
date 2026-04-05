@@ -19,7 +19,7 @@ let apiBaseUrl = '';
 
 /**
  * Call once at app startup.
- * Web: '' uses same-origin + Vite proxy `/api` -> API server.
+ * Web: '' uses same-origin `/api` — Next.js Route Handlers (`@taxi/server`).
  * Mobile: e.g. `http://192.168.1.5:4000` (your machine IP).
  */
 export function setTaxiApiBaseUrl(url: string) {

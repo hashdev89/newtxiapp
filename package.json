@@ -5,16 +5,14 @@
     "packages/*"
   ],
   "scripts": {
-    "dev": "npm run build:shared && npm run dev:web",
-    "dev:web": "npm run build:shared && npm run dev -w web",
-    "dev:api": "npm run dev -w @taxi/api",
+    "dev": "npm run dev:web",
+    "dev:web": "npm run build:shared && cd packages/web && npm run dev",
     "dev:mobile": "npm run dev -w mobile",
-    "build": "npm run build -w @taxi/shared && npm run build -w web",
-    "build:web": "npm run build -w web",
+    "build": "npm run build -w @taxi/shared && cd packages/web && npm run build",
+    "build:web": "cd packages/web && npm run build",
     "build:shared": "npm run build -w @taxi/shared",
-    "build:api": "npm run build -w @taxi/api",
     "lint": "npm run lint -w web",
-    "clean": "rm -rf node_modules packages/*/node_modules packages/*/dist"
+    "clean": "rm -rf node_modules packages/*/node_modules packages/*/dist packages/web/.next"
   },
   "engines": {
     "node": ">=18"

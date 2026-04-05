@@ -1,3 +1,5 @@
+'use client';
+
 import { Dialog, DialogContent, DialogTitle, IconButton, Stack, useMediaQuery, useTheme } from '@mui/material';
 import CloseIcon from '@mui/icons-material/Close';
 import type { Ride } from '@taxi/shared';

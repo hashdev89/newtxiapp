@@ -1,3 +1,5 @@
+'use client';
+
 import { useEffect, useRef, useState } from 'react';
 import Map, { Layer, Marker, NavigationControl, Source } from 'react-map-gl';
 import type { MapRef } from 'react-map-gl';
@@ -5,7 +7,7 @@ import { SRI_LANKA_DEFAULT_VIEW, type Location } from '@taxi/shared';
 import 'mapbox-gl/dist/mapbox-gl.css';
 
 const MAP_STYLE_URL =
-  import.meta.env.VITE_MAPBOX_STYLE_URL ||
+  process.env.NEXT_PUBLIC_MAPBOX_STYLE_URL ||
   'mapbox://styles/hashdev89/cmmzqmkp5003801r5d8xs1g35';
 
 const MAPBOX_ZOOM_MAX = 22;
@@ -146,7 +148,7 @@ export default function TrackingMap({
         onLoad={() => setMapLoadError(null)}
         onError={(e) => {
           setMapLoadError(
-            e.error?.message ?? 'Map failed to load. Check VITE_MAPBOX_TOKEN and style URL.'
+            e.error?.message ?? 'Map failed to load. Check NEXT_PUBLIC_MAPBOX_TOKEN and style URL.'
           );
         }}
       >
